@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Superscore is a premium SAT prep workspace with adaptive practice, analytics, and a focused AI-style tutor."
+    />
+    <title>Superscore SAT Prep</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <button class="brand" data-route="dashboard" aria-label="Go to dashboard">
+          <span class="brand-mark">S</span>
+          <span>
+            <strong>Superscore</strong>
+            <small>SAT command center</small>
+          </span>
+        </button>
+
+        <nav class="nav-list" id="navList"></nav>
+
+        <section class="sidebar-panel">
+          <p class="eyebrow">Target</p>
+          <strong id="targetScoreLabel">1450</strong>
+          <div class="progress-track" aria-label="Estimated target progress">
+            <span id="targetProgressBar"></span>
+          </div>
+          <small id="testDateLabel">Set your test date</small>
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="menuButton" aria-label="Open navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <div class="page-title">
+            <p class="eyebrow" id="sectionEyebrow">Command Center</p>
+            <h1 id="sectionTitle">Today&apos;s SAT plan</h1>
+          </div>
+
+          <div class="topbar-actions">
+            <button class="pill-button" id="focusModeButton" type="button">Focus mode</button>
+            <button class="profile-button" id="profileButton" type="button">
+              <span id="profileInitial">G</span>
+              <span id="profileName">Guest</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView" aria-labelledby="dashboardHeading">
+          <div class="hero-band">
+            <div>
+              <p class="eyebrow">Adaptive prep</p>
+              <h2 id="dashboardHeading">Build the score that colleges actually see.</h2>
+              <p>
+                Superscore turns practice into a clear next move: what to drill, what to review,
+                and what score lift is realistically within reach this week.
+              </p>
+              <div class="hero-actions">
+                <button class="primary-button" data-route="practice" type="button">Start practice</button>
+                <button class="secondary-button" data-route="quiz" type="button">Take quiz</button>
+              </div>
+            </div>
+            <div class="score-orbit" aria-label="Score progress snapshot">
+              <canvas id="scoreCanvas" width="320" height="320"></canvas>
+              <div class="orbit-core">
+                <span id="estimatedScore">1180</span>
+                <small>estimated</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-grid" id="dashboardMetrics"></div>
+
+          <div class="split-layout">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Today</p>
+                  <h3>Recommended session</h3>
+                </div>
+                <button class="text-button" data-route="analytics" type="button">View analytics</button>
+              </div>
+              <div id="recommendationList" class="recommendation-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Weak spots</p>
+                  <h3>Skills to rescue</h3>
+                </div>
+              </div>
+              <div id="weakSpotList" class="weak-spot-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="practiceView" aria-labelledby="practiceHeading">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">Practice</p>
+              <h2 id="practiceHeading">Question bank</h2>
+            </div>
+            <div class="control-row" role="group" aria-label="Practice filters">
+              <select id="domainFilter" aria-label="Filter by section">
+                <option value="all">All sections</option>
+                <option value="Math">Math</option>
+                <option value="Reading">Reading</option>
+                <option value="Writing">Writing</option>
+              </select>
+              <select id="difficultyFilter" aria-label="Filter by difficulty">
+                <option value="all">All levels</option>
+                <option value="Foundations">Foundations</option>
+                <option value="Medium">Medium</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="question-layout">
+            <aside class="question-list" id="questionList" aria-label="Practice questions"></aside>
+            <article class="question-panel" id="practiceQuestionPanel"></article>
+          </div>
+        </section>
+
+        <section class="view" id="quizView" aria-labelledby="quizHeading">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">Quiz Lab</p>
+              <h2 id="quizHeading">Timed adaptive sets</h2>
+            </div>
+            <button class="primary-button" id="newQuizButton" type="button">New quiz</button>
+          </div>
+
+          <div class="quiz-grid">
+            <section class="panel quiz-setup" id="quizSetupPanel">
+              <h3>Build a quiz</h3>
+              <label>
+                Section
+                <select id="quizDomain">
+                  <option value="all">Mixed</option>
+                  <option value="Math">Math</option>
+                  <option value="Reading">Reading</option>
+                  <option value="Writing">Writing</option>
+                </select>
+              </label>
+              <label>
+                Length
+                <input id="quizLength" type="range" min="4" max="10" value="6" />
+                <span id="quizLengthLabel">6 questions</span>
+              </label>
+              <label>
+                Difficulty
+                <select id="quizDifficulty">
+                  <option value="all">Adaptive mix</option>
+                  <option value="Foundations">Foundations</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </label>
+              <button class="primary-button" id="startQuizButton" type="button">Start quiz</button>
+            </section>
+            <section class="quiz-runner" id="quizRunner"></section>
+          </div>
+        </section>
+
+        <section class="view" id="analyticsView" aria-labelledby="analyticsHeading">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">Analytics</p>
+              <h2 id="analyticsHeading">Score intelligence</h2>
+            </div>
+            <button class="secondary-button" id="resetDataButton" type="button">Reset demo data</button>
+          </div>
+
+          <div class="analytics-grid">
+            <section class="panel chart-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Trend</p>
+                  <h3>Accuracy over time</h3>
+                </div>
+              </div>
+              <canvas id="accuracyChart" width="760" height="320"></canvas>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Breakdown</p>
+                  <h3>Section mastery</h3>
+                </div>
+              </div>
+              <div id="sectionBreakdown" class="breakdown-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Suggestions</p>
+                  <h3>Next score moves</h3>
+                </div>
+              </div>
+              <div id="suggestionList" class="suggestion-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="tutorView" aria-labelledby="tutorHeading">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">Tutor</p>
+              <h2 id="tutorHeading">Ask Superscore AI</h2>
+            </div>
+            <button class="secondary-button" id="useMistakeButton" type="button">Use latest miss</button>
+          </div>
+
+          <div class="tutor-shell">
+            <section class="chat-window" id="chatWindow" aria-live="polite"></section>
+            <form class="chat-composer" id="chatForm">
+              <textarea
+                id="chatInput"
+                rows="3"
+                placeholder="Ask for a hint, a step-by-step explanation, or a study plan..."
+                required
+              ></textarea>
+              <button class="primary-button" type="submit">Send</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="resourcesView" aria-labelledby="resourcesHeading">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">Resources</p>
+              <h2 id="resourcesHeading">Trusted prep sources</h2>
+            </div>
+          </div>
+          <div class="resource-grid" id="resourceGrid"></div>
+        </section>
+
+        <section class="view" id="profileView" aria-labelledby="profileHeading">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">Account</p>
+              <h2 id="profileHeading">Profile and billing</h2>
+            </div>
+          </div>
+
+          <div class="profile-grid">
+            <section class="panel">
+              <h3>Study profile</h3>
+              <form class="profile-form" id="profileForm">
+                <label>
+                  Name
+                  <input id="profileNameInput" type="text" autocomplete="name" />
+                </label>
+                <label>
+                  Email
+                  <input id="profileEmailInput" type="email" autocomplete="email" />
+                </label>
+                <label>
+                  Target SAT score
+                  <input id="profileTargetInput" type="number" min="400" max="1600" step="10" />
+                </label>
+                <label>
+                  Test date
+                  <input id="profileDateInput" type="date" />
+                </label>
+                <button class="primary-button" type="submit">Save profile</button>
+              </form>
+            </section>
+
+            <section class="panel pricing-panel">
+              <p class="eyebrow">Plan</p>
+              <h3>Superscore Plus</h3>
+              <p>
+                Unlock unlimited question sets, saved mistake journals, and real AI tutoring once
+                backend services are connected.
+              </p>
+              <div class="price-row">
+                <strong>$0</strong>
+                <span>builder preview</span>
+              </div>
+              <button class="primary-button" id="upgradeButton" type="button">Set up checkout</button>
+              <small id="checkoutStatus">Stripe can be connected later without changing the UI.</small>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <form class="auth-card" id="authForm">
+        <p class="eyebrow">Welcome</p>
+        <h2 id="authTitle">Create your Superscore profile</h2>
+        <label>
+          Name
+          <input id="authName" type="text" autocomplete="name" placeholder="Your name" required />
+        </label>
+        <label>
+          Email
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </label>
+        <label>
+          Target score
+          <input id="authTarget" type="number" min="400" max="1600" step="10" value="1450" required />
+        </label>
+        <div class="modal-actions">
+          <button class="secondary-button" id="guestButton" type="button">Continue as guest</button>
+          <button class="primary-button" type="submit">Enter app</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
